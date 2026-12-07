@@ -558,6 +558,7 @@ Required screenshot set:
 - Warning/error state.
 
 Each accepted screenshot is backed by `before-evidence-validation.md`, which records source executable, capture method, input file or scenario, visible state, latest manifest timestamp, theme, and window size.
+
 - Whether the screenshot represents a current limitation or a passing baseline.
 
 ## Audit conclusion

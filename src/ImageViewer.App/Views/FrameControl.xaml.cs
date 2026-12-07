@@ -93,6 +93,7 @@ public sealed partial class FrameControl : UserControl
         }
     }
 
+<<<<<<< HEAD
     private void PulseGifState()
     {
         if (!_isFrameControlVisible)
@@ -105,6 +106,8 @@ public sealed partial class FrameControl : UserControl
         ViewerMotionStoryboard.AnimateOpacity(FrameControlPanel, motionPlan, 1);
     }
 
+=======
+>>>>>>> c5bd920e5a67b244568aab85d8e7e03b97bebf26
     private void OnPlayPauseClicked(object sender, RoutedEventArgs e)
     {
         _viewModel?.ToggleAnimationPlayback();

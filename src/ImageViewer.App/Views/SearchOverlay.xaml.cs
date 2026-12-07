@@ -49,6 +49,10 @@ public sealed partial class SearchOverlay : UserControl
 
     public void Hide()
     {
+<<<<<<< HEAD
+=======
+        _searchDebounceTimer.Stop();
+>>>>>>> c5bd920e5a67b244568aab85d8e7e03b97bebf26
         ViewerMotionStoryboard.AnimateOverlay(
             this,
             SearchOverlayPanelTransform,
@@ -113,7 +117,10 @@ public sealed partial class SearchOverlay : UserControl
         }
 
         _searchDebounceTimer.Stop();
-        _searchDebounceTimer.Start();
+        if (SearchInput.Text.Length == 0)
+            _viewModel?.SetSearchQuery(string.Empty);
+        else
+            _searchDebounceTimer.Start();
     }
 
     private void OnSearchDebounceElapsed(object? sender, object e)

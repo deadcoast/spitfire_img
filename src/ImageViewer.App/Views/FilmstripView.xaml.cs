@@ -24,6 +24,7 @@ public sealed partial class FilmstripView : UserControl
     public FilmstripView()
     {
         InitializeComponent();
+        FocusCanvas.SetActive(false);
         FilmstripThumbnailList.ItemsSource = _items;
         Loaded += OnLoaded;
     }
@@ -32,39 +33,32 @@ public sealed partial class FilmstripView : UserControl
     {
         _viewModel = viewModel;
         viewModel.LayoutState.PropertyChanged += OnLayoutStateChanged;
-        viewModel.ViewerState.PropertyChanged += OnViewerStateChanged;
+        viewModel.ImageContentChanged += (_, _) => QueueRefresh();
+        FocusCanvas.Attach(viewModel);
         if (_isLoaded)
         {
             QueueRefresh();
-            UpdateDisplayMode();
         }
     }
 
     public void AttachMotionService(IViewerMotionService motionService)
     {
         _motionService = motionService;
+<<<<<<< HEAD
+=======
+        FocusCanvas.AttachMotionService(motionService);
+>>>>>>> c5bd920e5a67b244568aab85d8e7e03b97bebf26
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         _isLoaded = true;
         QueueRefresh();
-        UpdateDisplayMode();
     }
 
     private void OnLayoutStateChanged(object? sender, PropertyChangedEventArgs e)
     {
         QueueRefresh();
-    }
-
-    private void OnViewerStateChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName is nameof(ViewerState.DisplayMode)
-            or nameof(ViewerState.ZoomLevel)
-            or nameof(ViewerState.PanOffset))
-        {
-            DispatcherQueue.TryEnqueue(UpdateDisplayMode);
-        }
     }
 
     private void Refresh()
@@ -79,7 +73,10 @@ public sealed partial class FilmstripView : UserControl
             return;
         }
 
+<<<<<<< HEAD
         ApplyHostSize();
+=======
+>>>>>>> c5bd920e5a67b244568aab85d8e7e03b97bebf26
         if (!_viewModel.LayoutState.IsFilmstripActive)
         {
             HideFilmstrip();
@@ -88,7 +85,10 @@ public sealed partial class FilmstripView : UserControl
 
         ShowFilmstrip();
         _ = LoadFilmstripAsync(++_loadVersion);
+<<<<<<< HEAD
         UpdateDisplayMode();
+=======
+>>>>>>> c5bd920e5a67b244568aab85d8e7e03b97bebf26
     }
 
     private void ShowFilmstrip()
@@ -99,6 +99,10 @@ public sealed partial class FilmstripView : UserControl
         }
 
         _isFilmstripVisible = true;
+<<<<<<< HEAD
+=======
+        FocusCanvas.SetActive(true);
+>>>>>>> c5bd920e5a67b244568aab85d8e7e03b97bebf26
         Visibility = Visibility.Visible;
         ViewerMotionStoryboard.AnimateOverlay(
             LayoutRoot,
@@ -111,12 +115,20 @@ public sealed partial class FilmstripView : UserControl
     {
         if (!_isFilmstripVisible && Visibility == Visibility.Collapsed)
         {
+<<<<<<< HEAD
             FocusImage.Source = null;
+=======
+            FocusCanvas.SetActive(false);
+>>>>>>> c5bd920e5a67b244568aab85d8e7e03b97bebf26
             _items.Clear();
             return;
         }
 
         _isFilmstripVisible = false;
+<<<<<<< HEAD
+=======
+        _loadVersion++;
+>>>>>>> c5bd920e5a67b244568aab85d8e7e03b97bebf26
         ViewerMotionStoryboard.AnimateOverlay(
             LayoutRoot,
             FilmstripLayoutTransform,
@@ -125,7 +137,11 @@ public sealed partial class FilmstripView : UserControl
             completed: () =>
             {
                 Visibility = Visibility.Collapsed;
+<<<<<<< HEAD
                 FocusImage.Source = null;
+=======
+                FocusCanvas.SetActive(false);
+>>>>>>> c5bd920e5a67b244568aab85d8e7e03b97bebf26
                 _items.Clear();
             });
     }
@@ -148,24 +164,6 @@ public sealed partial class FilmstripView : UserControl
         }
     }
 
-    private void ApplyHostSize()
-    {
-        if (Parent is not FrameworkElement parent)
-        {
-            return;
-        }
-
-        if (parent.ActualWidth > 0)
-        {
-            Width = parent.ActualWidth;
-        }
-
-        if (parent.ActualHeight > 0)
-        {
-            Height = parent.ActualHeight;
-        }
-    }
-
     private async Task LoadFilmstripAsync(int loadVersion)
     {
         if (_viewModel is null)
@@ -179,13 +177,6 @@ public sealed partial class FilmstripView : UserControl
             return;
         }
 
-        var focusBitmap = await TryLoadBitmapAsync(focusItem.FilePath);
-        if (loadVersion != _loadVersion)
-        {
-            return;
-        }
-
-        FocusImage.Source = focusBitmap;
         FilmstripFocusText.Text = $"{focusItem.Filename} - {(_viewModel.LayoutState.FilmstripFocusIndex + 1)} of {_viewModel.PlaylistState.TotalCount}";
         _items.Clear();
 
@@ -232,22 +223,6 @@ public sealed partial class FilmstripView : UserControl
         return new LoadedFilmstripThumbnail(visibleIndex, imageSource);
     }
 
-    private static async Task<BitmapImage?> TryLoadBitmapAsync(string filePath)
-    {
-        try
-        {
-            await using var fileStream = File.Open(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-            using var randomAccessStream = fileStream.AsRandomAccessStream();
-            var bitmap = new BitmapImage();
-            await bitmap.SetSourceAsync(randomAccessStream);
-            return bitmap;
-        }
-        catch
-        {
-            return null;
-        }
-    }
-
     private static async Task<BitmapImage?> CreateBitmapImageAsync(byte[] encodedBytes)
     {
         if (encodedBytes.Length == 0)
@@ -274,25 +249,9 @@ public sealed partial class FilmstripView : UserControl
         await _viewModel.SetFilmstripFocusAsync(item.PlaylistIndex);
     }
 
-    private void UpdateDisplayMode()
+    private ViewerMotionPlan GetMotionPlan(ViewerMotionCategory category)
     {
-        if (_viewModel is null)
-        {
-            return;
-        }
-
-        FocusImage.Stretch = _viewModel.ViewerState.DisplayMode == DisplayMode.FitToWindow
-            ? Microsoft.UI.Xaml.Media.Stretch.Uniform
-            : Microsoft.UI.Xaml.Media.Stretch.None;
-
-        var scale = _viewModel.ViewerState.DisplayMode == DisplayMode.Custom
-            ? _viewModel.ViewerState.ZoomLevel / 100d
-            : 1d;
-
-        FocusImageTransform.ScaleX = scale;
-        FocusImageTransform.ScaleY = scale;
-        FocusImageTransform.TranslateX = _viewModel.ViewerState.PanOffset.X;
-        FocusImageTransform.TranslateY = _viewModel.ViewerState.PanOffset.Y;
+        return _motionService?.CreatePlan(category) ?? ViewerMotionService.CreateDefaultPlan(category, isReducedMotion: false);
     }
 
     private ViewerMotionPlan GetMotionPlan(ViewerMotionCategory category)
