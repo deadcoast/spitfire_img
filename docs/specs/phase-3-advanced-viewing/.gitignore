@@ -1,0 +1,10 @@
+.superpowers/
+.serena/
+.worktrees/
+bin/
+obj/
+.vs/
+.notes/
+TestResults/
+*.user
+*.suo
